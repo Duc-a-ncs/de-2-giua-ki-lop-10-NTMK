@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Kiểm Tra Giữa HK2 - Toán 10 (Đề 2)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- MathJax cho công thức Toán -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            startup: { typeset: false }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; }
+        .solution-box { border-left: 4px solid #10b981; }
+        input[type="radio"] { accent-color: #2563eb; transform: scale(1.2); }
+        .image-placeholder { display: flex; align-items: center; justify-content: center; background-color: #f1f5f9; color: #64748b; font-style: italic; text-align: center; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- DỮ LIỆU ĐỀ 2 TRÍCH XUẤT TỪ PDF ---
+        const quizData = {
+            part1: [
+                {
+                    id: 1,
+                    text: "Câu 1. Cho biểu thức $f(x)=x^{2}-6x+8$. Tam thức nhận giá trị âm trong tập nào dưới đây?",
+                    options: [
+                        { key: "A", text: "A. (2;4)." },
+                        { key: "B", text: "B. $(-\\infty;2)\\cup(4;+\\infty)$." },
+                        { key: "C", text: "C. (-4;-2)." },
+                        { key: "D", text: "D. $(-\\infty;-4)\\cup(-2;+\\infty)$." }
+                    ],
+                    correct: "A",
+                    solution: "Xét $f(x) < 0 \\Leftrightarrow x^2 - 6x + 8 < 0$. Phương trình $x^2 - 6x + 8 = 0$ có 2 nghiệm $x=2$ và $x=4$. Theo quy tắc 'trong trái ngoài cùng', $f(x) < 0$ khi $x \\in (2;4)$."
+                },
+                {
+                    id: 2,
+                    text: "Câu 2. Số nghiệm của phương trình $\\sqrt{2x-1}=\\sqrt{-1-x}$ là",
+                    options: [
+                        { key: "A", text: "A. 1." },
+                        { key: "B", text: "B. 0." },
+                        { key: "C", text: "C. 2." },
+                        { key: "D", text: "D. 3." }
+                    ],
+                    correct: "B",
+                    solution: "Điều kiện xác định: $\\begin{cases} 2x-1 \\ge 0 \\\\ -1-x \\ge 0 \\end{cases} \\Leftrightarrow \\begin{cases} x \\ge \\frac{1}{2} \\\\ x \\le -1 \\end{cases}$. Hệ bất phương trình vô nghiệm. Vậy phương trình đã cho vô nghiệm (số nghiệm bằng 0)."
+                },
+                {
+                    id: 3,
+                    text: "Câu 3. Trong hệ trục tọa độ Oxy, cho hai điểm $A(2;-1), B(4;3)$. Tọa độ của véctơ $\\vec{AB}$ bằng",
+                    options: [
+                        { key: "A", text: "A. $\\vec{AB}=(8;-3)$." },
+                        { key: "B", text: "B. $\\vec{AB}=(-2;-4)$." },
+                        { key: "C", text: "C. $\\vec{AB}=(2;4)$." },
+                        { key: "D", text: "D. $\\vec{AB}=(6;2)$." }
+                    ],
+                    correct: "C",
+                    solution: "Tọa độ véctơ $\\vec{AB} = (x_B - x_A; y_B - y_A) = (4 - 2; 3 - (-1)) = (2; 4)$."
+                },
+                {
+                    id: 4,
+                    text: "Câu 4. Trong mặt phẳng với hệ tọa độ Oxy, cho hai điểm $A(1;4)$ và $B(3;-1)$. Lập phương trình tham số của đường thẳng AB.",
+                    options: [
+                        { key: "A", text: "A. $\\begin{cases}x=1+2t\\\\ y=4-5t\\end{cases}$." },
+                        { key: "B", text: "B. $\\begin{cases}x=1+3t\\\\ y=4-t\\end{cases}$." },
+                        { key: "C", text: "C. $\\begin{cases}x=1+2t\\\\ y=4+5t\\end{cases}$." },
+                        { key: "D", text: "D. $\\begin{cases}x=3+2t\\\\ y=1-5t\\end{cases}$." }
+                    ],
+                    correct: "A",
+                    solution: "Véctơ chỉ phương của đường thẳng AB là $\\vec{u} = \\vec{AB} = (3-1; -1-4) = (2; -5)$. Đường thẳng đi qua $A(1;4)$ và có VTCP $(2; -5)$ có phương trình tham số là $\\begin{cases}x=1+2t\\\\ y=4-5t\\end{cases}$."
+                },
+                {
+                    id: 5,
+                    text: "Câu 5. Có bao nhiêu giá trị nguyên dương của tham số m sao cho: $-x^{2}+2(m+1)x-m^{2}+m<0$ với mọi $x\\in\\mathbb{R}$.",
+                    options: [
+                        { key: "A", text: "A. 1." },
+                        { key: "B", text: "B. 2." },
+                        { key: "C", text: "C. 0." },
+                        { key: "D", text: "D. Vô số." }
+                    ],
+                    correct: "C",
+                    solution: "Bất phương trình nghiệm đúng $\\forall x \\in \\mathbb{R} \\Leftrightarrow \\begin{cases} a < 0 \\\\ \\Delta' < 0 \\end{cases} \\Leftrightarrow \\begin{cases} -1 < 0 \\text{ (luôn đúng)} \\\\ (m+1)^2 - (-1)(-m^2+m) < 0 \\end{cases} \\Leftrightarrow m^2+2m+1 - m^2 + m < 0 \\Leftrightarrow 3m + 1 < 0 \\Leftrightarrow m < -\\frac{1}{3}$. Do yêu cầu m là số nguyên dương (m > 0) nên không có giá trị nào thỏa mãn."
+                },
+                {
+                    id: 6,
+                    text: "Câu 6. Tổng bình phương các nghiệm của phương trình $\\sqrt{x^{2}+x+7}=2x^{2}+2x-1$ thuộc khoảng nào sau đây?",
+                    options: [
+                        { key: "A", text: "A. (0;2)." },
+                        { key: "B", text: "B. (3;5)." },
+                        { key: "C", text: "C. (4;6)." },
+                        { key: "D", text: "D. (6;7)." }
+                    ],
+                    correct: "C",
+                    solution: "Đặt $t = \\sqrt{x^2+x+7} \\ge 0 \\Rightarrow x^2+x = t^2-7$. Phương trình trở thành: $t = 2(t^2-7) - 1 \\Leftrightarrow 2t^2 - t - 15 = 0$. Giải ra $t=3$ (nhận) và $t=-\\frac{5}{2}$ (loại). Với $t=3 \\Rightarrow x^2+x+7 = 9 \\Leftrightarrow x^2+x-2 = 0 \\Leftrightarrow x=1$ hoặc $x=-2$. Tổng bình phương: $1^2 + (-2)^2 = 5$. Số 5 thuộc khoảng (4;6)."
+                },
+                {
+                    id: 7,
+                    text: "Câu 7. Trong mặt phẳng tọa độ Oxy, tính khoảng cách giữa hai đường thẳng song song $d_{1}:x+2y-3=0$ và $d_{2}:2x+4y+4=0$.",
+                    options: [
+                        { key: "A", text: "A. $\\sqrt{5}$" },
+                        { key: "B", text: "B. 5." },
+                        { key: "C", text: "C. $-\\sqrt{5}$." },
+                        { key: "D", text: "D. 1." }
+                    ],
+                    correct: "A",
+                    solution: "Ta đưa $d_2$ về cùng hệ số: $x+2y+2=0$. Khoảng cách giữa 2 đường thẳng song song $ax+by+c=0$ và $ax+by+c'=0$ là $d = \\frac{|c-c'|}{\\sqrt{a^2+b^2}}$. Áp dụng: $d = \\frac{|-3 - 2|}{\\sqrt{1^2+2^2}} = \\frac{5}{\\sqrt{5}} = \\sqrt{5}$."
+                },
+                {
+                    id: 8,
+                    text: "Câu 8. Trong mặt phẳng tọa độ Oxy, tính cosin góc giữa hai đường thẳng $d_{1}:x-y+3=0$ và $d_{2}:\\begin{cases}x=2+3t\\\\ y=1-t\\end{cases},t\\in\\mathbb{R}$.",
+                    options: [
+                        { key: "A", text: "A. $\\frac{\\sqrt{5}}{5}$." },
+                        { key: "B", text: "B. $\\frac{-\\sqrt{5}}{5}$." },
+                        { key: "C", text: "C. $\\frac{-2\\sqrt{5}}{5}$." },
+                        { key: "D", text: "D. $\\frac{2\\sqrt{5}}{5}$." }
+                    ],
+                    correct: "A",
+                    solution: "VTPT của $d_1$ là $\\vec{n_1}=(1;-1)$. VTCP của $d_2$ là $\\vec{u_2}=(3;-1) \\Rightarrow$ VTPT của $d_2$ là $\\vec{n_2}=(1;3)$. $\\cos(d_1,d_2) = \\frac{|1.1 + (-1).3|}{\\sqrt{1^2+(-1)^2}\\sqrt{1^2+3^2}} = \\frac{|-2|}{\\sqrt{2}.\\sqrt{10}} = \\frac{2}{\\sqrt{20}} = \\frac{1}{\\sqrt{5}} = \\frac{\\sqrt{5}}{5}$."
+                }
+            ],
+            part2: [
+                {
+                    id: 9,
+                    text: "Câu 9. Cho biểu thức $f(x)=(m-2)x^{2}-2(m-1)x+3$.",
+                    subItems: [
+                        { 
+                            id: "9a", text: "a) $f(x)$ là tam thức bậc hai khi $m\\ne2$.", 
+                            correct: "Đúng", 
+                            solution: "Đúng. Để $f(x)$ là tam thức bậc hai thì hệ số $a = m - 2 \\ne 0 \\Leftrightarrow m \\ne 2$." 
+                        },
+                        { 
+                            id: "9b", text: "b) Khi $m=3$ thì $f(x)>0$ với mọi $x\\in\\mathbb{R}$.", 
+                            correct: "Sai", 
+                            solution: "Sai. Thay $m=3$, ta được $f(x) = x^2 - 4x + 3$. Phương trình $f(x)=0$ có $\\Delta=4>0$ nên cắt trục hoành tại 2 điểm, vì vậy không thể lớn hơn 0 với mọi x." 
+                        },
+                        { 
+                            id: "9c", text: "c) $f(x)<0$ với mọi $x\\in\\mathbb{R}$ khi và chỉ khi $m\\le2$.", 
+                            correct: "Sai", 
+                            solution: "Sai. $f(x)<0, \\forall x \\Leftrightarrow \\begin{cases} m-2 < 0 \\\\ \\Delta' < 0 \\end{cases} \\Leftrightarrow \\begin{cases} m < 2 \\\\ (m-1)^2 - 3(m-2) < 0 \\end{cases} \\Leftrightarrow \\begin{cases} m < 2 \\\\ m^2-5m+7 < 0 \\end{cases}$. Vì $m^2-5m+7 > 0 \\forall m$, nên hệ vô nghiệm. Không có giá trị m nào thỏa mãn." 
+                        },
+                        { 
+                            id: "9d", text: "d) Với mọi giá trị của m thì $f(x)=0$ đều có 2 nghiệm $x_{1}<1<x_{2}$.", 
+                            correct: "Sai", 
+                            solution: "Sai. Điều kiện để PT có 2 nghiệm $x_1 < 1 < x_2$ là $a \\cdot f(1) < 0 \\Leftrightarrow (m-2) \\cdot [(m-2) - 2(m-1) + 3] < 0 \\Leftrightarrow (m-2)(3-m) < 0 \\Leftrightarrow m \\in (-\\infty; 2) \\cup (3; +\\infty)$. Như vậy không phải với 'mọi' giá trị của m." 
+                        }
+                    ]
+                }
+            ],
+            part3: [
+                {
+                    id: 10,
+                    text: "Câu 10. Ở một công ty nọ, tổng chi phí P (đơn vị: nghìn đồng) để sản xuất x sản phẩm được cho bởi biểu thức $P=x^{2}+30x+3300$; giá bán một sản phẩm là 170 nghìn đồng. Tính số sản phẩm ít nhất được sản xuất để đảm bảo nhà sản xuất không bị lỗ (giả sử các sản phẩm được bán hết)?",
+                    correctOptions: ["30", "30 sản phẩm", "30sp"],
+                    solution: "Doanh thu khi bán x sản phẩm: $170x$. Lợi nhuận = Doanh thu - Chi phí = $170x - (x^2+30x+3300) = -x^2+140x-3300$. Để không bị lỗ thì Lợi nhuận $\\ge 0 \\Leftrightarrow -x^2+140x-3300 \\ge 0 \\Leftrightarrow 30 \\le x \\le 110$. Số sản phẩm ít nhất cần sản xuất là 30."
+                },
+                {
+                    id: 11,
+                    text: "Câu 11. Bác Bình có một mảnh đất dạng nửa hình tròn đường kính AB = 10m. Trên mảnh đất đó bác muốn trồng hoa trong hình chữ nhật CDEF (như hình vẽ). Biết chu vi của hình chữ nhật CDEF bằng 20m. Tính diện tích của mảnh đất mà bác Bình trồng hoa (đơn vị $m^{2}$)?",
+                    image: "112.png",
+                    correctOptions: ["24", "24 m2", "24m2", "24 m^2"],
+                    solution: "Gọi $O$ là trung điểm $AB \\Rightarrow$ Bán kính $R = 5m$. Gọi $CD = 2x \\Rightarrow OD = x$, và chiều cao $ED = y$. Do $E$ nằm trên đường tròn nên $OD^2 + ED^2 = OE^2 \\Rightarrow x^2 + y^2 = 5^2 = 25$ (1). Chu vi hình chữ nhật bằng 20 $\\Rightarrow 2(2x+y)=20 \\Rightarrow 2x+y=10 \\Rightarrow y=10-2x$. Thế vào (1): $x^2 + (10-2x)^2 = 25 \\Leftrightarrow 5x^2 - 40x + 75 = 0 \\Leftrightarrow x^2 - 8x + 15 = 0 \\Leftrightarrow x=3$ hoặc $x=5$. Loại $x=5$ vì khi đó $y=0$ (không tạo thành HCN). Với $x=3 \\Rightarrow CD = 6m, ED = y = 10-2(3)=4m$. Diện tích là: $S = CD \\times ED = 6 \\times 4 = 24 (m^2)$."
+                },
+                {
+                    id: 12,
+                    text: "Câu 12. Trên mặt phẳng tọa độ Oxy, cho tam giác ABC có A(1;2), B(3;1), C(5;4). Phương trình đường cao kẻ từ A của tam giác ABC là $2x+by+c=0$. Tính $b+c$.",
+                    correctOptions: ["-5", "- 5"],
+                    solution: "Ta có $\\vec{BC} = (5-3; 4-1) = (2; 3)$. Đường cao kẻ từ A vuông góc với BC nên nhận $\\vec{BC}=(2;3)$ làm véctơ pháp tuyến. PT đường cao đi qua $A(1;2)$ là: $2(x-1) + 3(y-2) = 0 \\Leftrightarrow 2x + 3y - 8 = 0$. So sánh với $2x+by+c=0 \\Rightarrow b=3, c=-8$. Tính $b+c = 3 + (-8) = -5$."
+                },
+                {
+                    id: 13,
+                    text: "Câu 13. Cho tam giác ABC có ba đỉnh A(-4;1), B(2; 4), C(2;-2). Trực tâm của tam giác ABC là H(x;y). Khi đó $2x+y$ nhận giá trị bằng bao nhiêu ?",
+                    correctOptions: ["2"],
+                    solution: "Ta có $\\vec{BC}=(0;-6), \\vec{AC}=(6;-3)$. Gọi $H(x;y)$ là trực tâm $\\Rightarrow \\begin{cases} \\vec{AH} \\perp \\vec{BC} \\\\ \\vec{BH} \\perp \\vec{AC} \\end{cases}$. $\\vec{AH}=(x+4; y-1)$, $\\vec{BH}=(x-2; y-4)$. Hệ PT: $\\begin{cases} 0(x+4) - 6(y-1) = 0 \\\\ 6(x-2) - 3(y-4) = 0 \\end{cases} \\Leftrightarrow \\begin{cases} y=1 \\\\ 6x-12-3(1-4)=0 \\end{cases} \\Leftrightarrow \\begin{cases} y=1 \\\\ 6x = 3 \\Rightarrow x=\\frac{1}{2} \\end{cases}$. Tọa độ $H(1/2; 1)$. Giá trị $2x+y = 2(\\frac{1}{2}) + 1 = 2$."
+                }
+            ]
+        };
+
+        const LOCAL_STORAGE_KEY = 'toan10_de2_answers_v1';
+
+        const App = () => {
+            const [answers, setAnswers] = useState({});
+            const [submitted, setSubmitted] = useState(false);
+            const [scoreInfo, setScoreInfo] = useState({ total: 0, p1: 0, p2: 0, p3: 0 });
+
+            // Render MathJax sau khi React cập nhật DOM
+            useEffect(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    window.MathJax.typesetPromise().catch((err) => console.log('MathJax error:', err));
+                }
+            }, [answers, submitted]);
+
+            // Tự động load dữ liệu cũ khi mới vào trang
+            useEffect(() => {
+                const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (saved) {
+                    try {
+                        setAnswers(JSON.parse(saved));
+                    } catch (e) {
+                        console.error("Lỗi tải dữ liệu cũ", e);
+                    }
+                }
+            }, []);
+
+            // Lưu dữ liệu đang làm
+            const updateAnswer = (key, value) => {
+                if (submitted) return; 
+                const newAnswers = { ...answers, [key]: value };
+                setAnswers(newAnswers);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newAnswers));
+            };
+
+            // Hàm tính điểm
+            const calculateScore = () => {
+                let p1 = 0, p2 = 0, p3 = 0;
+
+                // Phần 1: 0.5 điểm mỗi câu đúng
+                quizData.part1.forEach(q => {
+                    if (answers[`p1_q${q.id}`] === q.correct) p1 += 0.5;
+                });
+
+                // Phần 2: Thuật toán chấm điểm theo số ý đúng (2đ, 1đ, 0.5đ, 0.25đ)
+                quizData.part2.forEach(q => {
+                    let correctCount = 0;
+                    q.subItems.forEach(sub => {
+                        if (answers[`p2_q${sub.id}`] === sub.correct) correctCount++;
+                    });
+                    
+                    if (correctCount === 4) p2 += 2.0;
+                    else if (correctCount === 3) p2 += 1.0;
+                    else if (correctCount === 2) p2 += 0.5;
+                    else if (correctCount === 1) p2 += 0.25;
+                });
+
+                // Phần 3: 1 điểm mỗi câu đúng
+                quizData.part3.forEach(q => {
+                    const ans = (answers[`p3_q${q.id}`] || '').trim().toLowerCase();
+                    const isCorrect = q.correctOptions.some(opt => opt.toLowerCase() === ans);
+                    if (isCorrect) p3 += 1.0;
+                });
+
+                setScoreInfo({ total: p1 + p2 + p3, p1, p2, p3 });
+                setSubmitted(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            // Reset làm lại từ đầu
+            const resetQuiz = () => {
+                if(confirm("Bạn có chắc chắn muốn làm lại từ đầu? Mọi đáp án sẽ bị xóa.")){
+                    setAnswers({});
+                    setSubmitted(false);
+                    localStorage.removeItem(LOCAL_STORAGE_KEY);
+                    window.scrollTo(0,0);
+                }
+            };
+
+            // Component hiển thị hình ảnh
+            const QuizImage = ({ src, alt }) => {
+                return (
+                    <div className="my-5 flex justify-center flex-col items-center">
+                        <img 
+                            src={src} 
+                            alt={alt} 
+                            className="max-w-full h-auto rounded-xl shadow border border-gray-300 max-h-72 object-contain"
+                            onError={(e) => {
+                                e.target.style.display = 'none';
+                                e.target.nextSibling.style.display = 'flex';
+                            }}
+                        />
+                        <div className="image-placeholder w-full h-32 rounded-xl border-2 border-dashed border-gray-400 hidden">
+                            [Chưa tải được file hình ảnh: {src}]
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto p-4 md:p-8 bg-white shadow-2xl min-h-screen">
+                    {/* TIÊU ĐỀ */}
+                    <div className="text-center border-b-4 border-blue-800 pb-6 mb-8">
+                        <h1 className="text-lg md:text-xl font-bold uppercase text-gray-800">BỘ ĐỀ ÔN TẬP GIỮA HK2</h1>
+                        <h2 className="text-2xl md:text-3xl font-extrabold text-blue-700 mt-3 mb-1">ĐỀ KIỂM TRA MÔN TOÁN LỚP 10</h2>
+                        <p className="font-semibold text-gray-700 text-lg">Năm học: 2025-2026 | Lớp: 10T1</p>
+                        <p className="text-md text-gray-500 mt-1 italic">Thời gian làm bài: 60 phút</p>
+                    </div>
+
+                    {/* BẢNG ĐIỂM */}
+                    {submitted && (
+                        <div className="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-6 mb-8 shadow-lg transform transition-all">
+                            <h2 className="text-2xl font-bold text-emerald-800 mb-4 flex items-center">
+                                <svg className="w-8 h-8 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Kết Quả Bài Làm
+                            </h2>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                                <div className="bg-white p-3 rounded-xl shadow border border-emerald-100">
+                                    <p className="text-sm text-gray-500 uppercase font-semibold">Phần 1</p>
+                                    <p className="text-xl font-bold text-gray-800">{scoreInfo.p1} đ</p>
+                                </div>
+                                <div className="bg-white p-3 rounded-xl shadow border border-emerald-100">
+                                    <p className="text-sm text-gray-500 uppercase font-semibold">Phần 2</p>
+                                    <p className="text-xl font-bold text-gray-800">{scoreInfo.p2} đ</p>
+                                </div>
+                                <div className="bg-white p-3 rounded-xl shadow border border-emerald-100">
+                                    <p className="text-sm text-gray-500 uppercase font-semibold">Phần 3</p>
+                                    <p className="text-xl font-bold text-gray-800">{scoreInfo.p3} đ</p>
+                                </div>
+                                <div className="bg-blue-600 p-3 rounded-xl shadow border border-blue-700 text-white">
+                                    <p className="text-sm text-blue-100 uppercase font-semibold">Tổng Điểm</p>
+                                    <p className="text-2xl font-extrabold">{scoreInfo.total} <span className="text-sm font-normal">/ 10</span></p>
+                                </div>
+                            </div>
+                            <div className="mt-6 flex justify-center">
+                                <button onClick={resetQuiz} className="px-6 py-2 bg-emerald-600 text-white hover:bg-emerald-700 font-bold rounded-lg shadow transition duration-200">
+                                    Làm Lại Bài Thi
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* PHẦN 1 */}
+                    <div className="mb-12">
+                        <h3 className="text-xl md:text-2xl font-bold bg-blue-700 text-white p-3 rounded-t-lg shadow-md">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn</h3>
+                        <div className="bg-blue-50 p-3 rounded-b-lg mb-6 border-b border-l border-r border-blue-200 text-blue-800 font-medium">
+                            Mỗi câu trả lời đúng được 0.5 điểm.
+                        </div>
+                        
+                        {quizData.part1.map(q => {
+                            const userAnswer = answers[`p1_q${q.id}`];
+                            const isCorrect = userAnswer === q.correct;
+                            
+                            return (
+                                <div key={q.id} className={`mb-8 p-5 rounded-xl border-2 transition-colors ${submitted ? (isCorrect ? 'border-emerald-300 bg-emerald-50' : 'border-red-300 bg-red-50') : 'border-gray-100 bg-white hover:border-blue-200 shadow-sm'}`}>
+                                    <p className="font-bold text-lg mb-3 text-gray-800">{q.text}</p>
+                                    {q.image && <QuizImage src={q.image} alt={`Hình câu ${q.id}`} />}
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                        {q.options.map(opt => (
+                                            <label key={opt.key} className={`flex items-start p-4 rounded-lg border-2 cursor-pointer transition-all ${userAnswer === opt.key ? 'border-blue-500 bg-blue-100' : 'border-gray-200 bg-gray-50'} ${submitted ? 'cursor-not-allowed' : 'hover:bg-blue-50 hover:border-blue-300'}`}>
+                                                <input 
+                                                    type="radio" 
+                                                    name={`p1_q${q.id}`} 
+                                                    value={opt.key}
+                                                    checked={userAnswer === opt.key}
+                                                    onChange={(e) => updateAnswer(`p1_q${q.id}`, e.target.value)}
+                                                    disabled={submitted}
+                                                    className="mt-1 mr-4"
+                                                />
+                                                <span className={`text-md ${submitted && opt.key === q.correct ? 'font-extrabold text-emerald-600' : 'text-gray-700'}`}>{opt.text}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                    
+                                    {submitted && (
+                                        <div className="mt-5 p-5 bg-white shadow-inner solution-box rounded-lg border border-gray-200">
+                                            <p className="font-bold text-blue-700 text-lg mb-2">💡 Lời giải chi tiết:</p>
+                                            <p className="text-gray-800 leading-relaxed text-md">{q.solution}</p>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* PHẦN 2 */}
+                    <div className="mb-12">
+                        <h3 className="text-xl md:text-2xl font-bold bg-blue-700 text-white p-3 rounded-t-lg shadow-md">PHẦN II. Câu trắc nghiệm đúng sai</h3>
+                        <div className="bg-blue-50 p-3 rounded-b-lg mb-6 border-b border-l border-r border-blue-200 text-blue-800 font-medium text-sm md:text-base">
+                            <strong>Luật chấm điểm:</strong> Điểm tối đa mỗi câu là 2đ. Sai 1 ý nhỏ còn 1đ; Sai 2 ý nhỏ còn 0.5đ; Sai 3 ý nhỏ còn 0.25đ.
+                        </div>
+
+                        {quizData.part2.map(q => (
+                            <div key={q.id} className="mb-8 p-5 bg-white border-2 border-gray-200 rounded-xl shadow-md">
+                                <p className="font-bold text-xl mb-5 text-gray-800">{q.text}</p>
+                                
+                                <div className="space-y-5">
+                                    {q.subItems.map(sub => {
+                                        const userAnswer = answers[`p2_q${sub.id}`];
+                                        const isCorrect = userAnswer === sub.correct;
+                                        
+                                        return (
+                                            <div key={sub.id} className={`p-5 rounded-lg border-l-4 ${submitted ? (isCorrect ? 'border-emerald-500 bg-emerald-50' : 'border-red-500 bg-red-50') : 'border-gray-300 bg-gray-50'}`}>
+                                                <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4">
+                                                    <p className="flex-1 text-lg font-medium text-gray-800">{sub.text}</p>
+                                                    <div className="flex gap-3">
+                                                        <label className={`flex items-center cursor-pointer px-5 py-3 rounded-lg font-bold transition-colors ${userAnswer === 'Đúng' ? 'bg-blue-600 text-white shadow-md' : 'bg-white text-gray-600 border border-gray-300'} ${submitted ? 'cursor-not-allowed opacity-90' : 'hover:bg-blue-100'}`}>
+                                                            <input type="radio" name={`p2_q${sub.id}`} value="Đúng" checked={userAnswer === 'Đúng'} onChange={(e) => updateAnswer(`p2_q${sub.id}`, e.target.value)} disabled={submitted} className="hidden" />
+                                                            ĐÚNG
+                                                        </label>
+                                                        <label className={`flex items-center cursor-pointer px-5 py-3 rounded-lg font-bold transition-colors ${userAnswer === 'Sai' ? 'bg-red-500 text-white shadow-md' : 'bg-white text-gray-600 border border-gray-300'} ${submitted ? 'cursor-not-allowed opacity-90' : 'hover:bg-red-100'}`}>
+                                                            <input type="radio" name={`p2_q${sub.id}`} value="Sai" checked={userAnswer === 'Sai'} onChange={(e) => updateAnswer(`p2_q${sub.id}`, e.target.value)} disabled={submitted} className="hidden" />
+                                                            SAI
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                
+                                                {submitted && (
+                                                    <div className="mt-4 pt-4 border-t border-gray-200">
+                                                        <div className="flex items-center mb-2">
+                                                            <span className="font-bold text-gray-700 mr-2">Trạng thái: </span>
+                                                            {isCorrect ? <span className="px-3 py-1 bg-emerald-200 text-emerald-800 rounded-full text-sm font-bold">Làm đúng</span> : <span className="px-3 py-1 bg-red-200 text-red-800 rounded-full text-sm font-bold">Làm sai</span>}
+                                                            <span className="font-bold text-gray-700 ml-4 mr-2">Đáp án gốc: </span>
+                                                            <span className={sub.correct === 'Đúng' ? 'text-emerald-700 font-extrabold text-lg' : 'text-red-600 font-extrabold text-lg'}>{sub.correct}</span>
+                                                        </div>
+                                                        <div className="mt-3 p-4 bg-white shadow-inner solution-box rounded-lg">
+                                                            <p className="text-gray-800">{sub.solution}</p>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* PHẦN 3 */}
+                    <div className="mb-12">
+                        <h3 className="text-xl md:text-2xl font-bold bg-blue-700 text-white p-3 rounded-t-lg shadow-md">PHẦN III. Tự luận</h3>
+                        <div className="bg-blue-50 p-3 rounded-b-lg mb-6 border-b border-l border-r border-blue-200 text-blue-800 font-medium">
+                            Mỗi câu đúng được 1 điểm. Điền đáp án cuối cùng của bạn vào ô trống.
+                        </div>
+
+                        {quizData.part3.map(q => {
+                            const userAnswer = answers[`p3_q${q.id}`] || '';
+                            const isCorrect = q.correctOptions.some(opt => opt.toLowerCase() === userAnswer.trim().toLowerCase());
+
+                            return (
+                                <div key={q.id} className={`mb-8 p-5 rounded-xl border-2 transition-colors ${submitted ? (isCorrect ? 'border-emerald-400 bg-emerald-50' : 'border-red-400 bg-red-50') : 'border-gray-200 bg-white hover:border-blue-300 shadow-sm'}`}>
+                                    <p className="font-bold text-lg mb-3 text-gray-800">{q.text}</p>
+                                    {q.image && <QuizImage src={q.image} alt={`Hình câu ${q.id}`} />}
+                                    
+                                    <div className="mt-5">
+                                        <p className="text-sm font-bold text-gray-600 mb-2 uppercase">Đáp án của bạn:</p>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Nhập số hoặc giá trị cuối cùng..." 
+                                            value={userAnswer}
+                                            onChange={(e) => updateAnswer(`p3_q${q.id}`, e.target.value)}
+                                            disabled={submitted}
+                                            className={`w-full p-4 border-2 rounded-lg text-lg font-semibold focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all ${submitted ? 'bg-gray-100 text-gray-700 border-gray-300' : 'bg-white border-blue-200 text-blue-900'}`}
+                                        />
+                                    </div>
+                                    
+                                    {submitted && (
+                                        <div className="mt-5 p-5 bg-white shadow-inner solution-box rounded-lg border border-gray-200">
+                                            <p className="font-bold text-emerald-600 text-lg mb-3">✅ Đáp án chính xác: <span className="text-xl">{q.correctOptions[0]}</span></p>
+                                            <hr className="mb-3 border-gray-200"/>
+                                            <p className="font-bold text-blue-700 text-md mb-2">💡 Lời giải chi tiết:</p>
+                                            <p className="text-gray-800 leading-relaxed text-md">{q.solution}</p>
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        })}
+                    </div>
+
+                    {/* NÚT SUBMIT */}
+                    {!submitted && (
+                        <div className="sticky bottom-0 z-50 bg-white/95 backdrop-blur-sm p-5 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.1)] border-t border-gray-200 text-center flex flex-col md:flex-row items-center justify-between rounded-t-xl">
+                            <div className="text-left mb-4 md:mb-0">
+                                <p className="text-emerald-600 font-bold flex items-center">
+                                    <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Đang tự động lưu
+                                </p>
+                                <p className="text-gray-500 text-sm">Bạn có thể thoát trình duyệt và làm tiếp sau.</p>
+                            </div>
+                            <button 
+                                onClick={calculateScore} 
+                                className="w-full md:w-auto px-10 py-4 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-extrabold text-xl rounded-xl shadow-xl transform transition hover:-translate-y-1"
+                            >
+                                KẾT THÚC BÀI THI
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
